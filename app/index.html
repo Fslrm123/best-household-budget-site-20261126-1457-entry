@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HEARTH &amp; LEDGER — The Household CFO</title>
+<meta name="description" content="A family money command center: cash envelopes, sinking funds, member views and a cash-flow calendar for the whole household.">
+<link rel="stylesheet" href="style.css">
+<script type="module" src="main.js"></script>
+</head>
+<body>
+<div class="shell">
+  <aside class="sidebar">
+    <a class="brand" href="#/dashboard">
+      <span class="brand-mark">H&amp;L</span>
+      <span class="brand-text">
+        <span class="brand-name">HEARTH &amp; LEDGER</span>
+        <span class="brand-sub">The Household CFO</span>
+      </span>
+    </a>
+    <nav class="nav" aria-label="Main">
+      <a href="#/dashboard" data-nav="dashboard"><span class="nav-ico">◈</span>CFO Briefing</a>
+      <a href="#/envelopes" data-nav="envelopes"><span class="nav-ico">✉</span>Cash Envelopes</a>
+      <a href="#/transactions" data-nav="transactions"><span class="nav-ico">≡</span>The Ledger</a>
+      <a href="#/members" data-nav="members"><span class="nav-ico">♟</span>The Household</a>
+      <a href="#/goals" data-nav="goals"><span class="nav-ico">◎</span>Goals &amp; Funds</a>
+      <a href="#/bills" data-nav="bills"><span class="nav-ico">▤</span>Bills</a>
+      <a href="#/calendar" data-nav="calendar"><span class="nav-ico">▦</span>Cash Calendar</a>
+      <a href="#/reports" data-nav="reports"><span class="nav-ico">◔</span>Monthly Review</a>
+    </nav>
+    <div class="side-card">
+      <p class="side-card-title">The Hartono household</p>
+      <p class="side-card-text">Raka, Sinta &amp; Bima — running their home like a small, kind company since 2024.</p>
+      <p class="side-card-motto">“Every dollar gets a job.”</p>
+    </div>
+  </aside>
+  <div class="content">
+    <header class="topbar">
+      <a class="brand brand-compact" href="#/dashboard">
+        <span class="brand-mark">H&amp;L</span>
+        <span class="brand-name">HEARTH &amp; LEDGER</span>
+      </a>
+      <span class="topbar-month">November 2026</span>
+    </header>
+    <main id="app" class="app"></main>
+    <footer class="footer">
+      <p>HEARTH &amp; LEDGER — a household money command center. Demo books for the Hartono family; your edits stay in this browser.</p>
+      <button class="btn btn-small" id="reset-demo" type="button">Reset demo books</button>
+    </footer>
+  </div>
+</div>
+</body>
+</html>
