@@ -7,7 +7,8 @@ import {
   billsSummary, transactionsInMonth, categoryById, memberById, dailyCashFlow,
 } from './state.js';
 import { donutChart, progressBar, cashFlowChart } from './charts.js';
-import { fmtMoney, fmtPct, fmtDateShort, monthName, esc } from './format.js';
+import { netWorthNow, emergencyRunway, simulateDebts, detectSubscriptions, cashForecast90, lastMonths } from './finance.js';
+import { fmtMoney, fmtPct, fmtSigned, fmtDateShort, monthName, monthShort, esc } from './format.js';
 
 function statCard(label, value, sub, tone = '') {
   return `<div class="stat-card ${tone}">
@@ -84,6 +85,50 @@ function recentEntries(month) {
   }).join('');
 }
 
+function kpiCards(state) {
+  const nw = netWorthNow(state);
+  const runway = emergencyRunway(state);
+  const sim = simulateDebts(state.debts, state.settings.extraDebtPayment, 'avalanche');
+  const audit = detectSubscriptions(state);
+  const fc = cashForecast90(state);
+  return `
+  <section class="stat-grid stat-grid-5">
+    ${statCard('Net worth', fmtMoney(nw.net), `${fmtSigned(nw.delta)} this month`, nw.delta >= 0 ? 'tone-good' : 'tone-bad')}
+    ${statCard('Emergency runway', `${runway.months.toFixed(1)} mo`, `${fmtMoney(runway.liquid)} liquid ÷ essentials`, runway.months >= 3 ? 'tone-good' : 'tone-bad')}
+    ${statCard('Debt-free by', sim.debtFreeDate, `${sim.months} months at +${fmtMoney(state.settings.extraDebtPayment)}/mo`)}
+    ${statCard('Subscription leakage', `${fmtMoney(audit.leakageAnnual)}/yr`, `${audit.flaggedCount} flagged of ${audit.subs.length} recurring`, audit.leakageAnnual > 0 ? 'tone-bad' : 'tone-good')}
+    ${statCard('90-day low point', fmtMoney(fc.low.balance), `on ${fmtDateShort(fc.low.date)}`, fc.low.balance < 0 ? 'tone-bad' : fc.low.balance < 1000 ? '' : 'tone-good')}
+  </section>`;
+}
+
+function allNumbersTable(state) {
+  const months = lastMonths(state, 3).slice().reverse();
+  const byCatMonths = months.map((mk) => spendByCategory(mk));
+  const totalsMonths = months.map((mk) => monthTotals(mk));
+  const head = `<tr><th>Envelope</th>${months.map((mk) => `<th class="num">${esc(monthShort(mk))}</th>`).join('')}<th class="num">3-mo avg</th><th class="num">Budget</th></tr>`;
+  const catRows = state.categories.map((cat) => {
+    const vals = byCatMonths.map((m) => m.get(cat.id) || 0);
+    const avg = vals.reduce((s, v) => s + v, 0) / vals.length;
+    return `<tr><td><span class="dot" style="background:${cat.color}"></span> ${esc(cat.name)}</td>${vals.map((v) => `<td class="num">${fmtMoney(v)}</td>`).join('')}<td class="num">${fmtMoney(avg)}</td><td class="num">${fmtMoney(cat.budget)}</td></tr>`;
+  }).join('');
+  const totalRow = (label, pick) => `<tr class="total-row"><td>${esc(label)}</td>${totalsMonths.map((t) => `<td class="num">${fmtMoney(pick(t))}</td>`).join('')}<td class="num">${fmtMoney(totalsMonths.reduce((s, t) => s + pick(t), 0) / totalsMonths.length)}</td><td></td></tr>`;
+  const nw = netWorthNow(state);
+  return `<section class="panel">
+    <div class="panel-head"><h2>All the numbers</h2><span class="panel-figure">every envelope, three months, one table</span></div>
+    <div class="table-scroll"><table class="dense-table">
+      <thead>${head}</thead>
+      <tbody>
+        ${catRows}
+        ${totalRow('Money in', (t) => t.income)}
+        ${totalRow('Money out', (t) => t.expenses)}
+        ${totalRow('Kept', (t) => t.net)}
+        <tr class="total-row"><td>Net worth (now)</td><td class="num" colspan="${months.length + 2}">${fmtMoney(nw.net)} · assets ${fmtMoney(nw.assets)} · liabilities ${fmtMoney(nw.liabilities)}</td></tr>
+      </tbody>
+    </table></div>
+    <p class="panel-note">The same figures the <a href="#/statement">monthly statement</a> prints, with the balance sheet underneath.</p>
+  </section>`;
+}
+
 export function renderDashboard(root) {
   const state = getState();
   const month = state.month;
@@ -115,6 +160,8 @@ export function renderDashboard(root) {
     ${statCard('Savings rate', fmtPct(totals.savingsRate), 'target: 20% or better', totals.savingsRate >= 0.2 ? 'tone-good' : '')}
   </section>
 
+  ${kpiCards(state)}
+
   <section class="grid-2">
     <div class="panel">
       <div class="panel-head"><h2>Where the money went</h2><a href="#/envelopes">Envelopes →</a></div>
@@ -143,5 +190,7 @@ export function renderDashboard(root) {
       <div class="panel-head sub"><h3>Still to pay</h3></div>
       ${upcomingBills(state)}
     </div>
-  </section>`;
+  </section>
+
+  ${allNumbersTable(state)}`;
 }

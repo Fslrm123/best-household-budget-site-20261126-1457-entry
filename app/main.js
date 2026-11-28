@@ -13,6 +13,13 @@ const ROUTES = {
   bills: () => import('./bills.js').then((m) => m.renderBills),
   calendar: () => import('./calendar.js').then((m) => m.renderCalendar),
   reports: () => import('./reports.js').then((m) => m.renderReports),
+  networth: () => import('./networth.js').then((m) => m.renderNetWorth),
+  debts: () => import('./debts.js').then((m) => m.renderDebts),
+  runway: () => import('./runway.js').then((m) => m.renderRunway),
+  subscriptions: () => import('./subscriptions.js').then((m) => m.renderSubscriptions),
+  simulator: () => import('./simulator.js').then((m) => m.renderSimulator),
+  forecast: () => import('./forecast.js').then((m) => m.renderForecast),
+  statement: () => import('./statement.js').then((m) => m.renderStatement),
 };
 
 const app = document.getElementById('app');

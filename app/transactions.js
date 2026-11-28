@@ -7,6 +7,7 @@ import {
   categoryById, memberById, monthsPresent,
 } from './state.js';
 import { fmtMoney, fmtDate, monthShort, monthKeyOf, esc } from './format.js';
+import { downloadCsv } from './export.js';
 
 let filter = { month: 'all', category: 'all', member: 'all', query: '' };
 let editingId = null;
@@ -96,6 +97,7 @@ export function renderTransactions(root) {
       <p class="lede">Showing ${rows.length} entries: <strong class="pos">+${fmtMoney(inSum)}</strong> in,
       <strong>${fmtMoney(outSum)}</strong> out. Add, edit or remove entries — the whole house updates instantly.</p>
     </div>
+    <button class="btn" id="export-csv" type="button">Export CSV</button>
   </section>
   <section class="panel">${entryForm()}</section>
   <section class="panel">
@@ -107,6 +109,8 @@ export function renderTransactions(root) {
     </div>
     <div class="ledger">${ledgerRows(rows)}</div>
   </section>`;
+
+  root.querySelector('#export-csv').addEventListener('click', downloadCsv);
 
   const rerender = () => renderTransactions(root);
   root.querySelector('#f-month').addEventListener('change', (e) => { filter.month = e.target.value; rerender(); });

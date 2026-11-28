@@ -259,3 +259,36 @@ export function toggleBillPaid(billId) {
   bill.paid = !bill.paid;
   notify();
 }
+
+export function updateAssetValue(assetId, value) {
+  const asset = state.assets.find((a) => a.id === assetId);
+  if (!asset || !(value >= 0)) return;
+  asset.value = value;
+  // keep the current month of the net-worth history in step with the books
+  const last = state.netWorthHistory[state.netWorthHistory.length - 1];
+  if (last) {
+    last.assets = state.assets.reduce((s, a) => s + a.value, 0);
+    last.liabilities = state.debts.reduce((s, d) => s + d.balance, 0);
+  }
+  notify();
+}
+
+export function updateDebtBalance(debtId, balance) {
+  const debt = state.debts.find((d) => d.id === debtId);
+  if (!debt || !(balance >= 0)) return;
+  debt.balance = balance;
+  const last = state.netWorthHistory[state.netWorthHistory.length - 1];
+  if (last) last.liabilities = state.debts.reduce((s, d) => s + d.balance, 0);
+  notify();
+}
+
+export function setExtraDebtPayment(amount) {
+  state.settings.extraDebtPayment = Math.max(0, Math.round(amount));
+  notify();
+}
+
+export function setSubscriptionDecision(key, decision) {
+  if (decision) state.subscriptionDecisions[key] = decision;
+  else delete state.subscriptionDecisions[key];
+  notify();
+}

@@ -1,8 +1,10 @@
 // seed-data.js — the Hartono household's books as they stand on 28 November 2026.
 // Raka and Sinta both work, Bima is 16, and "Shared" is money spent for the
-// whole house. Every figure below is invented for this demo household.
+// whole house. Three months of ledger (Sep–Nov), five debts, the balance
+// sheet, and twelve months of net-worth history. Every figure is invented
+// for this demo household.
 
-export const SEED_VERSION = 4;
+export const SEED_VERSION = 5;
 export const CURRENT_MONTH = '2026-11';
 export const TODAY = '2026-11-28';
 
@@ -10,6 +12,7 @@ export function seedState() {
   return {
     version: SEED_VERSION,
     month: CURRENT_MONTH,
+    settings: { extraDebtPayment: 200 },
     members: [
       { id: 'raka', name: 'Raka', role: 'Dad · product designer', initials: 'R', color: '#c9a45c' },
       { id: 'sinta', name: 'Sinta', role: 'Mom · nurse', initials: 'S', color: '#e56b8a' },
@@ -28,7 +31,48 @@ export function seedState() {
       { id: 'shopping', name: 'Shopping', kind: 'want', color: '#c86dd7', budget: 240 },
     ],
     transactions: [
-      // ---- October 2026 (kept for month-over-month reports) ----
+      // ---- September 2026 ----
+      { id: 't-sep-01', date: '2026-09-01', desc: 'Raka — monthly salary', category: 'income', member: 'raka', type: 'income', amount: 4850 },
+      { id: 't-sep-02', date: '2026-09-01', desc: 'Rent — Maple Court unit 4B', category: 'housing', member: 'shared', type: 'expense', amount: 1450 },
+      { id: 't-sep-03', date: '2026-09-02', desc: 'Weekly groceries — FreshMart', category: 'groceries', member: 'sinta', type: 'expense', amount: 158.4 },
+      { id: 't-sep-04', date: '2026-09-03', desc: 'Cloud storage — family plan', category: 'utilities', member: 'shared', type: 'expense', amount: 9.99 },
+      { id: 't-sep-05', date: '2026-09-04', desc: 'Fuel — Raka commute', category: 'transport', member: 'raka', type: 'expense', amount: 62.3 },
+      { id: 't-sep-06', date: '2026-09-05', desc: 'Sinta — monthly salary', category: 'income', member: 'sinta', type: 'income', amount: 3200 },
+      { id: 't-sep-07', date: '2026-09-05', desc: 'Bima — school lunch top-up', category: 'kids', member: 'bima', type: 'expense', amount: 45 },
+      { id: 't-sep-08', date: '2026-09-06', desc: 'Gym — family pass', category: 'health', member: 'shared', type: 'expense', amount: 45 },
+      { id: 't-sep-09', date: '2026-09-07', desc: 'Weekly groceries — FreshMart', category: 'groceries', member: 'raka', type: 'expense', amount: 166.75 },
+      { id: 't-sep-10', date: '2026-09-08', desc: 'Pharmacy — inhaler refill', category: 'health', member: 'bima', type: 'expense', amount: 34.5 },
+      { id: 't-sep-11', date: '2026-09-09', desc: 'Bus pass — Bima (monthly)', category: 'transport', member: 'bima', type: 'expense', amount: 36 },
+      { id: 't-sep-12', date: '2026-09-10', desc: 'Meal-kit box — weekly delivery', category: 'groceries', member: 'shared', type: 'expense', amount: 59 },
+      { id: 't-sep-13', date: '2026-09-11', desc: 'Electricity bill', category: 'utilities', member: 'shared', type: 'expense', amount: 149.2 },
+      { id: 't-sep-14', date: '2026-09-12', desc: 'Weekly groceries — FreshMart', category: 'groceries', member: 'sinta', type: 'expense', amount: 171.3 },
+      { id: 't-sep-15', date: '2026-09-13', desc: 'Freelance — brand refresh, dental clinic', category: 'income', member: 'raka', type: 'income', amount: 720 },
+      { id: 't-sep-16', date: '2026-09-14', desc: 'Family dinner — satay place', category: 'dining', member: 'shared', type: 'expense', amount: 78.4 },
+      { id: 't-sep-17', date: '2026-09-15', desc: 'Internet — fiber 300 Mbps', category: 'utilities', member: 'shared', type: 'expense', amount: 59 },
+      { id: 't-sep-18', date: '2026-09-16', desc: 'Music streaming — Sinta\'s plan', category: 'entertainment', member: 'sinta', type: 'expense', amount: 10.99 },
+      { id: 't-sep-19', date: '2026-09-17', desc: 'Weekly groceries — FreshMart', category: 'groceries', member: 'sinta', type: 'expense', amount: 163.85 },
+      { id: 't-sep-20', date: '2026-09-18', desc: 'Netflix + music streaming', category: 'entertainment', member: 'shared', type: 'expense', amount: 25.48 },
+      { id: 't-sep-21', date: '2026-09-19', desc: 'Fuel — weekend drive', category: 'transport', member: 'raka', type: 'expense', amount: 68.9 },
+      { id: 't-sep-22', date: '2026-09-20', desc: 'Water bill', category: 'utilities', member: 'shared', type: 'expense', amount: 37.6 },
+      { id: 't-sep-23', date: '2026-09-21', desc: 'School uniform — Bima', category: 'kids', member: 'sinta', type: 'expense', amount: 84.5 },
+      { id: 't-sep-24', date: '2026-09-22', desc: 'News app subscription', category: 'entertainment', member: 'raka', type: 'expense', amount: 12.99 },
+      { id: 't-sep-25', date: '2026-09-23', desc: 'Weekly groceries — FreshMart', category: 'groceries', member: 'raka', type: 'expense', amount: 169.2 },
+      { id: 't-sep-26', date: '2026-09-24', desc: 'Mobile phone plan — family', category: 'utilities', member: 'shared', type: 'expense', amount: 75 },
+      { id: 't-sep-27', date: '2026-09-24', desc: 'Coffee + pastries with Sinta', category: 'dining', member: 'raka', type: 'expense', amount: 22.6 },
+      { id: 't-sep-28', date: '2026-09-25', desc: 'Interest — savings account', category: 'income', member: 'shared', type: 'income', amount: 16.3 },
+      { id: 't-sep-29', date: '2026-09-26', desc: 'Game pass — Bima', category: 'entertainment', member: 'bima', type: 'expense', amount: 14.99 },
+      { id: 't-sep-30', date: '2026-09-26', desc: 'Takeaway — pizza night', category: 'dining', member: 'shared', type: 'expense', amount: 44.8 },
+      { id: 't-sep-31', date: '2026-09-27', desc: 'Household basics — mop, buckets', category: 'housing', member: 'sinta', type: 'expense', amount: 39.9 },
+      { id: 't-sep-32', date: '2026-09-28', desc: 'Clinic — Sinta, blood test', category: 'health', member: 'sinta', type: 'expense', amount: 65 },
+      { id: 't-sep-33', date: '2026-09-29', desc: 'Weekly groceries — FreshMart', category: 'groceries', member: 'sinta', type: 'expense', amount: 175.55 },
+      { id: 't-sep-34', date: '2026-09-30', desc: 'New backpack — Bima', category: 'shopping', member: 'bima', type: 'expense', amount: 54.99 },
+      { id: 't-sep-35', date: '2026-09-30', desc: 'Fuel — Raka commute', category: 'transport', member: 'raka', type: 'expense', amount: 59.75 },
+      { id: 't-sep-36', date: '2026-09-10', desc: 'Car service — oil & filters', category: 'transport', member: 'raka', type: 'expense', amount: 145 },
+      { id: 't-sep-37', date: '2026-09-15', desc: 'Bima — maths tutoring (monthly)', category: 'kids', member: 'shared', type: 'expense', amount: 120 },
+      { id: 't-sep-38', date: '2026-09-19', desc: 'Gift — nephew\'s birthday', category: 'shopping', member: 'sinta', type: 'expense', amount: 40 },
+      { id: 't-sep-39', date: '2026-09-21', desc: 'Bakery run — Sunday croissants', category: 'dining', member: 'sinta', type: 'expense', amount: 17.4 },
+      { id: 't-sep-40', date: '2026-09-27', desc: 'Movie night + popcorn', category: 'entertainment', member: 'shared', type: 'expense', amount: 49.5 },
+      // ---- October 2026 ----
       { id: 't-oct-01', date: '2026-10-01', desc: 'Raka — monthly salary', category: 'income', member: 'raka', type: 'income', amount: 4850 },
       { id: 't-oct-02', date: '2026-10-01', desc: 'Rent — Maple Court unit 4B', category: 'housing', member: 'shared', type: 'expense', amount: 1450 },
       { id: 't-oct-03', date: '2026-10-03', desc: 'Weekly groceries — FreshMart', category: 'groceries', member: 'sinta', type: 'expense', amount: 164.2 },
@@ -59,6 +103,16 @@ export function seedState() {
       { id: 't-oct-28', date: '2026-10-27', desc: 'Household basics — cleaning supplies', category: 'housing', member: 'sinta', type: 'expense', amount: 46.8 },
       { id: 't-oct-29', date: '2026-10-29', desc: 'Weekly groceries — FreshMart', category: 'groceries', member: 'sinta', type: 'expense', amount: 174.15 },
       { id: 't-oct-30', date: '2026-10-30', desc: 'Bima — new game on sale', category: 'entertainment', member: 'bima', type: 'expense', amount: 29.99 },
+      { id: 't-oct-31', date: '2026-10-03', desc: 'Cloud storage — family plan', category: 'utilities', member: 'shared', type: 'expense', amount: 9.99 },
+      { id: 't-oct-32', date: '2026-10-06', desc: 'Gym — family pass', category: 'health', member: 'shared', type: 'expense', amount: 45 },
+      { id: 't-oct-33', date: '2026-10-10', desc: 'Meal-kit box — weekly delivery', category: 'groceries', member: 'shared', type: 'expense', amount: 59 },
+      { id: 't-oct-34', date: '2026-10-16', desc: 'Music streaming — Sinta\'s plan', category: 'entertainment', member: 'sinta', type: 'expense', amount: 10.99 },
+      { id: 't-oct-35', date: '2026-10-22', desc: 'News app subscription', category: 'entertainment', member: 'raka', type: 'expense', amount: 12.99 },
+      { id: 't-oct-36', date: '2026-10-26', desc: 'Game pass — Bima', category: 'entertainment', member: 'bima', type: 'expense', amount: 14.99 },
+      { id: 't-oct-37', date: '2026-10-15', desc: 'Bima — maths tutoring (monthly)', category: 'kids', member: 'shared', type: 'expense', amount: 120 },
+      { id: 't-oct-38', date: '2026-10-08', desc: 'Car wash + interior clean', category: 'transport', member: 'raka', type: 'expense', amount: 28 },
+      { id: 't-oct-39', date: '2026-10-19', desc: 'Bakery run — Sunday croissants', category: 'dining', member: 'sinta', type: 'expense', amount: 18.2 },
+      { id: 't-oct-40', date: '2026-10-27', desc: 'Gift — colleague\'s wedding', category: 'shopping', member: 'raka', type: 'expense', amount: 60 },
       // ---- November 2026 ----
       { id: 't-nov-01', date: '2026-11-01', desc: 'Raka — monthly salary', category: 'income', member: 'raka', type: 'income', amount: 4850 },
       { id: 't-nov-02', date: '2026-11-01', desc: 'Rent — Maple Court unit 4B', category: 'housing', member: 'shared', type: 'expense', amount: 1450 },
@@ -96,6 +150,17 @@ export function seedState() {
       { id: 't-nov-34', date: '2026-11-27', desc: 'Household basics — detergent, bulbs', category: 'housing', member: 'sinta', type: 'expense', amount: 54.35 },
       { id: 't-nov-35', date: '2026-11-27', desc: 'Fuel — Raka commute', category: 'transport', member: 'raka', type: 'expense', amount: 61.45 },
       { id: 't-nov-36', date: '2026-11-28', desc: 'Farmers market — fruit & flowers', category: 'groceries', member: 'sinta', type: 'expense', amount: 39.6 },
+      { id: 't-nov-37', date: '2026-11-03', desc: 'Cloud storage — family plan', category: 'utilities', member: 'shared', type: 'expense', amount: 9.99 },
+      { id: 't-nov-38', date: '2026-11-10', desc: 'Meal-kit box — weekly delivery', category: 'groceries', member: 'shared', type: 'expense', amount: 59 },
+      { id: 't-nov-39', date: '2026-11-16', desc: 'Music streaming — Sinta\'s plan', category: 'entertainment', member: 'sinta', type: 'expense', amount: 10.99 },
+      { id: 't-nov-40', date: '2026-11-22', desc: 'News app subscription', category: 'entertainment', member: 'raka', type: 'expense', amount: 12.99 },
+      { id: 't-nov-41', date: '2026-11-26', desc: 'Game pass — Bima', category: 'entertainment', member: 'bima', type: 'expense', amount: 14.99 },
+      { id: 't-nov-42', date: '2026-11-15', desc: 'Bima — maths tutoring (monthly)', category: 'kids', member: 'shared', type: 'expense', amount: 120 },
+      { id: 't-nov-43', date: '2026-11-09', desc: 'Credit card payment — Everyday Card', category: 'utilities', member: 'shared', type: 'expense', amount: 85 },
+      { id: 't-nov-44', date: '2026-11-14', desc: 'Loan repayment — credit union', category: 'housing', member: 'shared', type: 'expense', amount: 165 },
+      { id: 't-nov-45', date: '2026-11-06', desc: 'Car loan payment', category: 'transport', member: 'shared', type: 'expense', amount: 245 },
+      { id: 't-nov-46', date: '2026-11-13', desc: 'BNPL instalment — sofa', category: 'housing', member: 'shared', type: 'expense', amount: 65 },
+      { id: 't-nov-47', date: '2026-11-27', desc: 'Store card payment — TechWorld', category: 'shopping', member: 'shared', type: 'expense', amount: 35 },
     ],
     goals: [
       { id: 'g-emergency', name: 'Emergency Fund', target: 12000, saved: 7450, monthly: 400, note: 'Six months of essentials, kept in a high-yield account.' },
@@ -110,13 +175,57 @@ export function seedState() {
     ],
     bills: [
       { id: 'b-rent', name: 'Rent — Maple Court', amount: 1450, dueDay: 1, paid: true },
+      { id: 'b-cloud', name: 'Cloud storage — family plan', amount: 9.99, dueDay: 3, paid: true },
+      { id: 'b-carloan', name: 'Car loan payment', amount: 245, dueDay: 6, paid: true },
+      { id: 'b-card', name: 'Credit card minimum — Everyday Card', amount: 85, dueDay: 9, paid: true },
       { id: 'b-electric', name: 'Electricity', amount: 132.4, dueDay: 12, paid: true },
+      { id: 'b-bnpl', name: 'BNPL instalment — sofa', amount: 65, dueDay: 13, paid: true },
+      { id: 'b-loan', name: 'Loan repayment — credit union', amount: 165, dueDay: 14, paid: true },
       { id: 'b-internet', name: 'Internet — fiber', amount: 59, dueDay: 15, paid: true },
+      { id: 'b-tutor', name: 'Maths tutoring — Bima', amount: 120, dueDay: 15, paid: true },
       { id: 'b-netflix', name: 'Netflix + music', amount: 25.48, dueDay: 18, paid: true },
       { id: 'b-water', name: 'Water', amount: 38.15, dueDay: 20, paid: true },
+      { id: 'b-news', name: 'News app subscription', amount: 12.99, dueDay: 22, paid: true },
       { id: 'b-phone', name: 'Mobile phone plan', amount: 75, dueDay: 24, paid: true },
+      { id: 'b-gamepass', name: 'Game pass — Bima', amount: 14.99, dueDay: 26, paid: true },
+      { id: 'b-storecard', name: 'Store card minimum — TechWorld', amount: 35, dueDay: 27, paid: true },
       { id: 'b-insurance', name: 'Car insurance', amount: 186, dueDay: 28, paid: false },
       { id: 'b-gym', name: 'Gym — family pass', amount: 45, dueDay: 30, paid: false },
     ],
+    debts: [
+      { id: 'd-card', name: 'Everyday Card (credit card)', balance: 2840, apr: 22.99, minimum: 85, dueDay: 9 },
+      { id: 'd-store', name: 'TechWorld store card', balance: 640, apr: 29.99, minimum: 35, dueDay: 27 },
+      { id: 'd-loan', name: 'Credit union personal loan', balance: 5200, apr: 9.5, minimum: 165, dueDay: 14 },
+      { id: 'd-bnpl', name: 'BNPL — sofa', balance: 780, apr: 0, minimum: 65, dueDay: 13 },
+      { id: 'd-car', name: 'Car loan', balance: 8900, apr: 6.9, minimum: 245, dueDay: 6 },
+    ],
+    assets: [
+      { id: 'a-checking', name: 'Checking account', kind: 'liquid', value: 3240 },
+      { id: 'a-savings', name: 'High-yield savings', kind: 'liquid', value: 12850 },
+      { id: 'a-invest', name: 'Index fund investments', kind: 'invested', value: 18400 },
+      { id: 'a-pension', name: 'Pension pot', kind: 'invested', value: 26300 },
+      { id: 'a-car', name: 'Car (market value)', kind: 'property', value: 11500 },
+    ],
+    netWorthHistory: [
+      { month: '2025-12', assets: 61200, liabilities: 24800 },
+      { month: '2026-01', assets: 62450, liabilities: 24100 },
+      { month: '2026-02', assets: 63900, liabilities: 23300 },
+      { month: '2026-03', assets: 62800, liabilities: 22900 },
+      { month: '2026-04', assets: 65100, liabilities: 22100 },
+      { month: '2026-05', assets: 66800, liabilities: 21400 },
+      { month: '2026-06', assets: 68200, liabilities: 20800 },
+      { month: '2026-07', assets: 67400, liabilities: 20300 },
+      { month: '2026-08', assets: 69600, liabilities: 19600 },
+      { month: '2026-09', assets: 70800, liabilities: 19100 },
+      { month: '2026-10', assets: 71650, liabilities: 18720 },
+      { month: '2026-11', assets: 72290, liabilities: 18360 },
+    ],
+    subscriptionNotes: {
+      'gym — family pass': { flag: 'unused', note: 'No visits logged since early September — paying for good intentions.' },
+      'meal-kit box — weekly delivery': { flag: 'unused', note: 'Last three boxes sat unopened; the house cooks from FreshMart anyway.' },
+      'music streaming — sinta\'s plan': { flag: 'duplicate', note: 'The shared Netflix + music bundle already covers music for everyone.' },
+      'news app subscription': { flag: 'review', note: 'Opened twice in October. The library card gives the same papers free.' },
+    },
+    subscriptionDecisions: {},
   };
 }
