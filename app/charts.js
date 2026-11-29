@@ -45,10 +45,13 @@ export function compareBars(rows, { currentLabel = 'This month', previousLabel =
   return `<div class="cmp-chart">${body}</div>`;
 }
 
-// Cumulative cash-flow line with a soft area fill. days: [{day, balance}].
-export function cashFlowChart(days, { width = 720, height = 200 } = {}) {
+// Cumulative cash-flow line with a soft area fill. days: [{day, balance,
+// inflow, outflow}]. Paydays get a marker on the curve; every day has a
+// hover point whose tooltip names the date and balance; Y gridlines and
+// axis captions keep the scale readable at a glance.
+export function cashFlowChart(days, { width = 720, height = 216, paydays = [1, 5], monthLabel = '' } = {}) {
   if (!days.length) return '';
-  const pad = { top: 14, right: 10, bottom: 22, left: 52 };
+  const pad = { top: 26, right: 12, bottom: 34, left: 58 };
   const innerW = width - pad.left - pad.right;
   const innerH = height - pad.top - pad.bottom;
   const values = days.map((d) => d.balance);
@@ -63,16 +66,38 @@ export function cashFlowChart(days, { width = 720, height = 200 } = {}) {
   const last = days[days.length - 1];
   const ticks = [1, 8, 15, 22, days.length]
     .filter((d, i, arr) => d <= days.length && arr.indexOf(d) === i)
-    .map((d) => `<text x="${x(d - 1).toFixed(1)}" y="${height - 6}" text-anchor="middle" class="axis-label">${d}</text>`)
+    .map((d) => `<text x="${x(d - 1).toFixed(1)}" y="${height - 20}" text-anchor="middle" class="axis-label">${d}</text>`)
     .join('');
+  const mid = (min + max) / 2;
+  const grid = [max, mid, min].map((v) => `
+    <line x1="${pad.left}" y1="${y(v).toFixed(1)}" x2="${width - pad.right}" y2="${y(v).toFixed(1)}" stroke="#232936" stroke-width="1"/>
+    <text x="${pad.left - 6}" y="${(y(v) + 4).toFixed(1)}" text-anchor="end" class="axis-label">${fmtMoney(v)}</text>`).join('');
+  const paydayMarks = paydays
+    .filter((d) => d >= 1 && d <= days.length)
+    .map((d) => {
+      const cell = days[d - 1];
+      const px = x(d - 1).toFixed(1);
+      const py = y(cell.balance).toFixed(1);
+      return `<line x1="${px}" y1="${pad.top}" x2="${px}" y2="${(height - pad.bottom).toFixed(1)}" stroke="rgba(76,195,138,0.35)" stroke-width="1" stroke-dasharray="3 4"/>
+      <circle cx="${px}" cy="${py}" r="4.5" fill="#4cc38a" stroke="#0c0e13" stroke-width="1.5"><title>Payday — day ${d}: balance ${fmtMoney(cell.balance)}</title></circle>
+      <text x="${px}" y="${pad.top - 8}" text-anchor="middle" class="axis-label payday-label">payday ${d}</text>`;
+    }).join('');
+  const hoverPoints = days.map((d, i) => {
+    const flow = d.inflow > 0 ? ` (+${fmtMoney(d.inflow)} in)` : d.outflow > 0 ? ` (−${fmtMoney(d.outflow)} out)` : '';
+    const label = `${monthLabel ? monthLabel + ' ' : 'Day '}${d.day} — balance ${fmtMoney(d.balance)}${flow}`;
+    return `<circle cx="${x(i).toFixed(1)}" cy="${y(d.balance).toFixed(1)}" r="7" fill="transparent" class="chart-hover"><title>${esc(label)}</title></circle>`;
+  }).join('');
   return `<svg viewBox="0 0 ${width} ${height}" class="flow-chart" role="img" aria-label="Cumulative cash balance across the month">
     <polygon points="${area}" fill="rgba(201,164,92,0.14)"/>
+    ${grid}
     <line x1="${pad.left}" y1="${zeroY}" x2="${width - pad.right}" y2="${zeroY}" stroke="#2c3345" stroke-width="1"/>
     <polyline points="${points}" fill="none" stroke="#c9a45c" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
-    <circle cx="${x(days.length - 1).toFixed(1)}" cy="${y(last.balance).toFixed(1)}" r="3.5" fill="#e3c07f"/>
-    <text x="${pad.left - 6}" y="${(y(max) + 4).toFixed(1)}" text-anchor="end" class="axis-label">${fmtMoney(max)}</text>
-    <text x="${pad.left - 6}" y="${(y(min) + 4).toFixed(1)}" text-anchor="end" class="axis-label">${fmtMoney(min)}</text>
+    ${paydayMarks}
+    <circle cx="${x(days.length - 1).toFixed(1)}" cy="${y(last.balance).toFixed(1)}" r="3.5" fill="#e3c07f"><title>Day ${last.day} — balance ${fmtMoney(last.balance)}</title></circle>
+    ${hoverPoints}
     ${ticks}
+    <text x="${pad.left + innerW / 2}" y="${height - 4}" text-anchor="middle" class="axis-label axis-caption">Day of month</text>
+    <text x="12" y="${pad.top + innerH / 2}" text-anchor="middle" class="axis-label axis-caption" transform="rotate(-90 12 ${pad.top + innerH / 2})">Balance</text>
   </svg>`;
 }
 

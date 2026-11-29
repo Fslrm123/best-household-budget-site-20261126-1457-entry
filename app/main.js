@@ -27,7 +27,7 @@ let currentRoute = 'dashboard';
 let currentRender = null;
 
 function routeFromHash() {
-  const name = location.hash.replace(/^#\/?/, '').split('/')[0];
+  const name = location.hash.replace(/^#\/?/, '').split(/[/?]/)[0];
   return ROUTES[name] ? name : 'dashboard';
 }
 
@@ -40,6 +40,7 @@ function markNav(route) {
 async function show(route) {
   currentRoute = route;
   markNav(route);
+  closeMobileNav();
   const render = await ROUTES[route]();
   if (currentRoute !== route) return; // a newer navigation won the race
   currentRender = render;
@@ -53,6 +54,20 @@ window.addEventListener('hashchange', () => show(routeFromHash()));
 subscribe(() => {
   if (currentRender) currentRender(app);
 });
+
+// Mobile menu: the top-bar button folds the sidebar nav open and shut.
+const menuBtn = document.getElementById('menu-toggle');
+const mainNav = document.getElementById('main-nav');
+function closeMobileNav() {
+  if (mainNav) mainNav.classList.remove('is-open');
+  if (menuBtn) menuBtn.setAttribute('aria-expanded', 'false');
+}
+if (menuBtn && mainNav) {
+  menuBtn.addEventListener('click', () => {
+    const open = mainNav.classList.toggle('is-open');
+    menuBtn.setAttribute('aria-expanded', String(open));
+  });
+}
 
 // Footer: restore the demo household's books.
 const resetBtn = document.getElementById('reset-demo');

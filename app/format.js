@@ -1,4 +1,11 @@
 // format.js — number, money and date formatting helpers shared by every view.
+//
+// The house formatting rule, applied everywhere:
+//   • Macro summaries (stat cards, balances, debts, table totals) are whole
+//     dollars — fmtMoney(amount).
+//   • Live money (individual transactions, envelope spending, bills) keeps
+//     its cents — fmtMoney(amount, true) / fmtMoneyCents(amount).
+// Numbers render with tabular figures (see style.css) so columns line up.
 
 const moneyWhole = new Intl.NumberFormat('en-US', {
   style: 'currency', currency: 'USD', maximumFractionDigits: 0,
@@ -10,6 +17,11 @@ const plainWhole = new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 });
 
 export function fmtMoney(amount, cents = false) {
   return (cents ? moneyCents : moneyWhole).format(amount);
+}
+
+// Live money with cents: transactions, envelope spending, bills.
+export function fmtMoneyCents(amount) {
+  return moneyCents.format(amount);
 }
 
 export function fmtSigned(amount, cents = false) {

@@ -81,6 +81,12 @@ function ledgerRows(rows) {
 }
 
 export function renderTransactions(root) {
+  // Deep link from an envelope card: #/transactions?cat=groceries opens the
+  // ledger already filtered to that envelope for the current month.
+  const catParam = new URLSearchParams(location.hash.split('?')[1] || '').get('cat');
+  if (catParam && categoryById(catParam)) {
+    filter = { ...filter, category: catParam, month: getState().month };
+  }
   const rows = filteredTransactions();
   const inSum = rows.filter((t) => t.type === 'income').reduce((s, t) => s + t.amount, 0);
   const outSum = rows.filter((t) => t.type === 'expense').reduce((s, t) => s + t.amount, 0);

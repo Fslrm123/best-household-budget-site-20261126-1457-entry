@@ -4,7 +4,7 @@
 // sheet, and twelve months of net-worth history. Every figure is invented
 // for this demo household.
 
-export const SEED_VERSION = 5;
+export const SEED_VERSION = 6;
 export const CURRENT_MONTH = '2026-11';
 export const TODAY = '2026-11-28';
 
@@ -12,7 +12,8 @@ export function seedState() {
   return {
     version: SEED_VERSION,
     month: CURRENT_MONTH,
-    settings: { extraDebtPayment: 200 },
+    settings: { extraDebtPayment: 200, debtMethod: 'avalanche' },
+    bufferCovers: [],
     members: [
       { id: 'raka', name: 'Raka', role: 'Dad · product designer', initials: 'R', color: '#c9a45c' },
       { id: 'sinta', name: 'Sinta', role: 'Mom · nurse', initials: 'S', color: '#e56b8a' },

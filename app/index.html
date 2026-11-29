@@ -18,22 +18,26 @@
         <span class="brand-sub">The Household CFO</span>
       </span>
     </a>
-    <nav class="nav" aria-label="Main">
+    <nav class="nav" id="main-nav" aria-label="Main">
+      <span class="nav-group-label">Overview</span>
       <a href="#/dashboard" data-nav="dashboard"><span class="nav-ico">◈</span>CFO Briefing</a>
+      <a href="#/reports" data-nav="reports"><span class="nav-ico">◔</span>Monthly Review</a>
+      <a href="#/statement" data-nav="statement"><span class="nav-ico">⎙</span>Statement</a>
+      <span class="nav-group-label">Cash &amp; Spending</span>
       <a href="#/envelopes" data-nav="envelopes"><span class="nav-ico">✉</span>Cash Envelopes</a>
       <a href="#/transactions" data-nav="transactions"><span class="nav-ico">≡</span>The Ledger</a>
-      <a href="#/members" data-nav="members"><span class="nav-ico">♟</span>The Household</a>
-      <a href="#/goals" data-nav="goals"><span class="nav-ico">◎</span>Goals &amp; Funds</a>
       <a href="#/bills" data-nav="bills"><span class="nav-ico">▤</span>Bills</a>
       <a href="#/calendar" data-nav="calendar"><span class="nav-ico">▦</span>Cash Calendar</a>
-      <a href="#/reports" data-nav="reports"><span class="nav-ico">◔</span>Monthly Review</a>
-      <a href="#/networth" data-nav="networth"><span class="nav-ico">∑</span>Net Worth</a>
+      <a href="#/subscriptions" data-nav="subscriptions"><span class="nav-ico">↻</span>Subscriptions</a>
+      <span class="nav-group-label">Debt &amp; Reserves</span>
       <a href="#/debts" data-nav="debts"><span class="nav-ico">▽</span>Debt Plan</a>
       <a href="#/runway" data-nav="runway"><span class="nav-ico">◑</span>Emergency Runway</a>
-      <a href="#/subscriptions" data-nav="subscriptions"><span class="nav-ico">↻</span>Subscriptions</a>
+      <a href="#/networth" data-nav="networth"><span class="nav-ico">∑</span>Net Worth</a>
+      <span class="nav-group-label">Planning</span>
+      <a href="#/members" data-nav="members"><span class="nav-ico">♟</span>The Household</a>
+      <a href="#/goals" data-nav="goals"><span class="nav-ico">◎</span>Goals &amp; Funds</a>
       <a href="#/simulator" data-nav="simulator"><span class="nav-ico">⚖</span>What-If Simulator</a>
       <a href="#/forecast" data-nav="forecast"><span class="nav-ico">➤</span>90-Day Forecast</a>
-      <a href="#/statement" data-nav="statement"><span class="nav-ico">⎙</span>Statement</a>
     </nav>
     <div class="side-card">
       <p class="side-card-title">The Hartono household</p>
@@ -47,7 +51,10 @@
         <span class="brand-mark">H&amp;L</span>
         <span class="brand-name">HEARTH &amp; LEDGER</span>
       </a>
-      <span class="topbar-month">November 2026</span>
+      <span class="topbar-actions">
+        <span class="topbar-month">Nov 2026</span>
+        <button class="btn btn-small menu-btn" id="menu-toggle" type="button" aria-expanded="false" aria-controls="main-nav">☰ Menu</button>
+      </span>
     </header>
     <main id="app" class="app"></main>
     <footer class="footer">

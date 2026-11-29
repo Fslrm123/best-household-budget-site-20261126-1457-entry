@@ -36,7 +36,7 @@ export function renderForecast(root) {
   </section>
 
   <section class="panel">
-    <div class="panel-head"><h2>Projected balance</h2><span class="panel-figure">ends at ${fmtMoney(fc.end.balance)} on ${esc(fmtDate(fc.end.date))}</span></div>
+    <div class="panel-head"><h2>90-day projected cash</h2><span class="panel-figure">ends at ${fmtMoney(fc.end.balance)} on ${esc(fmtDate(fc.end.date))}</span></div>
     ${lineChart([{ label: 'Projected balance', color: '#c9a45c', values: fc.series.map((p) => p.balance) }], { labels, height: 260 })}
     <p class="panel-note">The saw-teeth are the monthly rhythm: salaries refill, rent and the loan payments drain. The forecast repeats the known bills exactly and treats everything else as a steady drip — a planning picture, not a prophecy.</p>
   </section>

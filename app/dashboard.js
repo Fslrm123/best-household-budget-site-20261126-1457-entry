@@ -4,7 +4,8 @@
 
 import {
   getState, monthTotals, spendByCategory, spendByMember, envelopeStatus,
-  billsSummary, transactionsInMonth, categoryById, memberById, dailyCashFlow,
+  envelopeReconciliation, billsSummary, transactionsInMonth, categoryById,
+  memberById, dailyCashFlow,
 } from './state.js';
 import { donutChart, progressBar, cashFlowChart } from './charts.js';
 import { netWorthNow, emergencyRunway, simulateDebts, detectSubscriptions, cashForecast90, lastMonths } from './finance.js';
@@ -88,7 +89,7 @@ function recentEntries(month) {
 function kpiCards(state) {
   const nw = netWorthNow(state);
   const runway = emergencyRunway(state);
-  const sim = simulateDebts(state.debts, state.settings.extraDebtPayment, 'avalanche');
+  const sim = simulateDebts(state.debts, state.settings.extraDebtPayment, state.settings.debtMethod || 'avalanche');
   const audit = detectSubscriptions(state);
   const fc = cashForecast90(state);
   return `
@@ -97,7 +98,7 @@ function kpiCards(state) {
     ${statCard('Emergency runway', `${runway.months.toFixed(1)} mo`, `${fmtMoney(runway.liquid)} liquid ÷ essentials`, runway.months >= 3 ? 'tone-good' : 'tone-bad')}
     ${statCard('Debt-free by', sim.debtFreeDate, `${sim.months} months at +${fmtMoney(state.settings.extraDebtPayment)}/mo`)}
     ${statCard('Subscription leakage', `${fmtMoney(audit.leakageAnnual)}/yr`, `${audit.flaggedCount} flagged of ${audit.subs.length} recurring`, audit.leakageAnnual > 0 ? 'tone-bad' : 'tone-good')}
-    ${statCard('90-day low point', fmtMoney(fc.low.balance), `on ${fmtDateShort(fc.low.date)}`, fc.low.balance < 0 ? 'tone-bad' : fc.low.balance < 1000 ? '' : 'tone-good')}
+    ${statCard('90-day projected low', fmtMoney(fc.low.balance), `projected cash, ${fmtDateShort(fc.low.date)} · forecast, not history`, fc.low.balance < 0 ? 'tone-bad' : fc.low.balance < 1000 ? '' : 'tone-good')}
   </section>`;
 }
 
@@ -137,6 +138,10 @@ export function renderDashboard(root) {
   const byMember = spendByMember(month);
   const bills = billsSummary();
   const flow = dailyCashFlow(month);
+  const rec = envelopeReconciliation(month);
+  const overspendLine = rec.netOverspend > 0
+    ? ` ${rec.overCats.length} envelope${rec.overCats.length === 1 ? '' : 's'} ran over budget; net of the under-spent ones, ${fmtMoney(rec.netOverspend)} came out of the month’s ${fmtMoney(rec.buffer)} buffer, and the rate above is what is actually left after it.`
+    : ' Every envelope is inside its budget.';
 
   const segments = state.categories.map((cat) => ({
     label: cat.name, value: byCat.get(cat.id) || 0, color: cat.color,
@@ -148,7 +153,7 @@ export function renderDashboard(root) {
       <p class="eyebrow">The CFO briefing · ${esc(monthName(month))}</p>
       <h1>Good evening, Hartono household.</h1>
       <p class="lede">Here is where the house stands: <strong>${fmtMoney(totals.net)}</strong> kept so far this month,
-      a savings rate of <strong>${fmtPct(totals.savingsRate)}</strong>, and ${bills.unpaidCount} bill${bills.unpaidCount === 1 ? '' : 's'} still to go out.</p>
+      a savings rate of <strong>${fmtPct(totals.savingsRate)}</strong>, and ${bills.unpaidCount} bill${bills.unpaidCount === 1 ? '' : 's'} still to go out.${esc(overspendLine)}</p>
     </div>
     <a class="btn btn-gold" href="#/transactions">+ Add entry</a>
   </section>
@@ -157,7 +162,7 @@ export function renderDashboard(root) {
     ${statCard('Money in', fmtMoney(totals.income), 'salaries, freelance, interest')}
     ${statCard('Money out', fmtMoney(totals.expenses), 'across 9 envelopes')}
     ${statCard('Kept', fmtMoney(totals.net), 'income minus spending', totals.net >= 0 ? 'tone-good' : 'tone-bad')}
-    ${statCard('Savings rate', fmtPct(totals.savingsRate), 'target: 20% or better', totals.savingsRate >= 0.2 ? 'tone-good' : '')}
+    ${statCard('Savings rate', fmtPct(totals.savingsRate), 'kept ÷ income, overspend included · target 20%+', totals.savingsRate >= 0.2 ? 'tone-good' : '')}
   </section>
 
   ${kpiCards(state)}
@@ -171,9 +176,9 @@ export function renderDashboard(root) {
       </div>
     </div>
     <div class="panel">
-      <div class="panel-head"><h2>Cash through the month</h2><a href="#/calendar">Calendar →</a></div>
-      ${cashFlowChart(flow)}
-      <p class="panel-note">Running balance after each day's entries. Salaries land on the 1st and 5th; the slope after that is the house living within its means.</p>
+      <div class="panel-head"><h2>30-day cash flow — actual</h2><a href="#/calendar">Calendar →</a></div>
+      ${cashFlowChart(flow, { paydays: [1, 5], monthLabel: monthShort(month).split(' ')[0] })}
+      <p class="panel-note">History, not a forecast: the running balance after each day’s entries this month. Salaries land on the 1st and 5th (green markers); the slope after that is the house living within its means. The forward-looking picture is the <a href="#/forecast">90-day projected cash</a> forecast.</p>
     </div>
   </section>
 

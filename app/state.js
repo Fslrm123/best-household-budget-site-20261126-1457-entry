@@ -138,6 +138,40 @@ export function envelopeStatus(category, monthKey) {
   };
 }
 
+// How the envelopes reconcile with the month's income. The envelopes are
+// stuffed with the budgeted total; income above that is the house's buffer
+// (unallocated surplus). When a Need envelope overspends, the overage is
+// drawn from that buffer, so the savings rate is always what is actually
+// left: (income − all spending) ÷ income, overspend included.
+export function envelopeReconciliation(monthKey) {
+  const { income, expenses, net, savingsRate } = monthTotals(monthKey);
+  let totalBudget = 0;
+  let overspend = 0;
+  let underspend = 0;
+  const overCats = [];
+  for (const cat of state.categories) {
+    const status = envelopeStatus(cat, monthKey);
+    totalBudget += status.budget;
+    if (status.over) {
+      overspend += status.spent - status.budget;
+      overCats.push({ cat, overBy: status.spent - status.budget });
+    } else {
+      underspend += status.budget - status.spent;
+    }
+  }
+  // Leftover cash in under-spent envelopes returns to the buffer, so the
+  // amount actually drawn from it is the net overspend: total spent minus
+  // total budgeted. Buffer after that draw equals what the house kept.
+  const netOverspend = Math.max(0, expenses - totalBudget);
+  const buffer = income - totalBudget;
+  return {
+    income, expenses, net, savingsRate,
+    totalBudget, overspend, underspend, netOverspend, overCats,
+    buffer,
+    bufferAfterOverspend: buffer - netOverspend,
+  };
+}
+
 export function dailyCashFlow(monthKey) {
   const totalDays = daysInMonth(monthKey);
   const days = Array.from({ length: totalDays }, (_, i) => ({ day: i + 1, inflow: 0, outflow: 0, balance: 0 }));
@@ -236,6 +270,37 @@ export function setCategoryBudget(categoryId, budget) {
   const cat = categoryById(categoryId);
   if (!cat) return;
   cat.budget = Math.max(0, budget);
+  notify();
+}
+
+// Cover an over-budget envelope from the month's buffer: the envelope's
+// budget rises to what was actually spent, and the cover is logged so the
+// card can show where the money came from. The buffer is the month's
+// unallocated income (income − total budgeted), never another envelope's
+// remaining cash, so no other envelope is silently drained.
+export function coverEnvelopeFromBuffer(categoryId, monthKey) {
+  const cat = categoryById(categoryId);
+  if (!cat) return null;
+  const status = envelopeStatus(cat, monthKey);
+  if (!status.over) return null;
+  const amount = status.spent - status.budget;
+  cat.budget = status.spent;
+  if (!Array.isArray(state.bufferCovers)) state.bufferCovers = [];
+  state.bufferCovers.push({ category: categoryId, amount, month: monthKey });
+  notify();
+  return amount;
+}
+
+export function bufferCoverFor(categoryId, monthKey) {
+  const covers = Array.isArray(state.bufferCovers) ? state.bufferCovers : [];
+  return covers
+    .filter((c) => c.category === categoryId && c.month === monthKey)
+    .reduce((sum, c) => sum + c.amount, 0);
+}
+
+export function setDebtMethod(method) {
+  if (method !== 'avalanche' && method !== 'snowball') return;
+  state.settings.debtMethod = method;
   notify();
 }
 
